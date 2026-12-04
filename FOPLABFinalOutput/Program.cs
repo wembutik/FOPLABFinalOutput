@@ -1,6 +1,5 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Data;
 
 namespace FOPFinalOutput
 {
@@ -35,110 +34,37 @@ namespace FOPFinalOutput
 
         static void Main(string[] args)
         {
-            users.Add(new User()
-            {
-                Username = "Cuartero_admin",
-                Password = "Cuartero_password",
-                Role = "Admin"
-            });
+            string[] names = { "Cuartero", "Mapandi", "Ocampo", "Tabayag", "Tagala" };
 
-            users.Add(new User()
+            foreach (string name in names)
             {
-                Username = "Mapandi_admin",
-                Password = "Mapandi_password",
-                Role = "Admin"
-            });
+                users.Add(new User()
+                {
+                    Username = name + "_admin",
+                    Password = name + "_password",
+                    Role = "Admin"
+                });
+            }
 
-            users.Add(new User()
+            foreach (string name in names)
             {
-                Username = "Ocampo_admin",
-                Password = "Ocampo_password",
-                Role = "Admin"
-            });
+                users.Add(new User()
+                {
+                    Username = name + "_warehouse",
+                    Password = name + "_password",
+                    Role = "Warehouse"
+                });
+            }
 
-            users.Add(new User()
+            foreach (string name in names)
             {
-                Username = "Tabayag_admin",
-                Password = "Tabayag_password",
-                Role = "Admin"
-            });
-
-            users.Add(new User()
-            {
-                Username = "Tagala_admin",
-                Password = "Tagala_password",
-                Role = "Admin"
-            });
-
-            users.Add(new User()
-            {
-                Username = "Cuartero_warehouse",
-                Password = "Cuartero_password",
-                Role = "Warehouse"
-            });
-
-            users.Add(new User()
-            {
-                Username = "Mapandi_warehouse",
-                Password = "Mapandi_password",
-                Role = "Warehouse",
-            });
-
-            users.Add(new User()
-            {
-                Username = "Ocampo_warehouse",
-                Password = "Ocampo_password",
-                Role = "Warehouse"
-            });
-
-            users.Add(new User()
-            {
-                Username = "Tabayag_warehouse",
-                Password = "Tabayag_password",
-                Role = "Warehouse",
-            });
-
-            users.Add(new User()
-            {
-                Username = "Tagala_warehouse",
-                Password = "Tagala_password",
-                Role = "Warehouse",
-            });
-
-            users.Add(new User()
-            {
-                Username = "Cuartero_user",
-                Password = "Cuartero_password",
-                Role = "User"
-            });
-
-            users.Add(new User()
-            {
-                Username = "Mapandi_user",
-                Password = "Mapandi_password",
-                Role = "User"
-            });
-
-            users.Add(new User()
-            {
-                Username = "Ocampo_user",
-                Password = "Ocampo_password",
-                Role = "User"
-            });
-
-            users.Add(new User()
-            {
-                Username = "Tabayag_user",
-                Password = "Tabayag_password",
-                Role = "User"
-            });
-
-            users.Add(new User()
-            {
-                Username = "Tagala_user",
-                Password = "Tagala_password",
-                Role = "User"
-            });
+                users.Add(new User()
+                {
+                    Username = name + "_user",
+                    Password = name + "_password",
+                    Role = "User"
+                });
+            }
 
             while (true)
             {
@@ -193,6 +119,32 @@ namespace FOPFinalOutput
             }
         }
 
+        // ---------- HELPER METHODS ----------
+
+        static bool HasSpace(string text)
+        {
+            return text.Contains(" ");
+        }
+
+        static bool UserExists(string username)
+        {
+            foreach (User user in users)
+            {
+                if (user.Username.Equals(username, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
+        static void DisplayUserDetails(User user)
+        {
+            Console.WriteLine("\nUsername: " + user.Username);
+            Console.WriteLine("User Role: " + user.Role);
+            Console.WriteLine("Status: " + (user.Active ? "Active" : "Inactive"));
+        }
+
+        // ---------- ADMIN ----------
+
         static void AdminMenu(User admin)
         {
             while (true)
@@ -227,9 +179,7 @@ namespace FOPFinalOutput
                     case 4:
                         foreach (User user in users)
                         {
-                            Console.WriteLine(user.Username +
-                                " - " + user.Role +
-                                " - Active: " + user.Active);
+                            DisplayUserDetails(user);
                         }
                         break;
 
@@ -237,7 +187,7 @@ namespace FOPFinalOutput
                         foreach (User user in users)
                         {
                             if (!user.Active)
-                                Console.WriteLine(user.Username);
+                                DisplayUserDetails(user);
                         }
                         break;
 
@@ -245,7 +195,7 @@ namespace FOPFinalOutput
                         foreach (User user in users)
                         {
                             if (user.Active)
-                                Console.WriteLine(user.Username);
+                                DisplayUserDetails(user);
                         }
                         break;
 
@@ -292,7 +242,11 @@ namespace FOPFinalOutput
             Console.Write("Please confirm password: ");
             string pass2 = Console.ReadLine();
 
-            if (pass1 == pass2)
+            if (string.IsNullOrWhiteSpace(pass1) || HasSpace(pass1))
+            {
+                Console.WriteLine("Password must not be empty or contain spaces.");
+            }
+            else if (pass1 == pass2)
             {
                 selectedUser.Password = pass1;
                 Console.WriteLine("Password updated.");
@@ -317,6 +271,8 @@ namespace FOPFinalOutput
                     return;
                 }
             }
+
+            Console.WriteLine("User not found.");
         }
 
         static void AddUser()
@@ -324,18 +280,48 @@ namespace FOPFinalOutput
             User newUser = new User();
 
             Console.Write("Username: ");
-            newUser.Username = Console.ReadLine();
+            string username = Console.ReadLine();
+
+            if (string.IsNullOrWhiteSpace(username) || HasSpace(username))
+            {
+                Console.WriteLine("Username must not be empty or contain spaces.");
+                return;
+            }
+
+            if (UserExists(username))
+            {
+                Console.WriteLine("Username already exists. Duplicate users are not allowed.");
+                return;
+            }
 
             Console.Write("Password: ");
-            newUser.Password = Console.ReadLine();
+            string password = Console.ReadLine();
+
+            if (string.IsNullOrWhiteSpace(password) || HasSpace(password))
+            {
+                Console.WriteLine("Password must not be empty or contain spaces.");
+                return;
+            }
 
             Console.Write("Role (Warehouse/User): ");
-            newUser.Role = Console.ReadLine();
+            string role = Console.ReadLine();
+
+            if (role != "Warehouse" && role != "User")
+            {
+                Console.WriteLine("Invalid role. Please enter Warehouse or User.");
+                return;
+            }
+
+            newUser.Username = username;
+            newUser.Password = password;
+            newUser.Role = role;
 
             users.Add(newUser);
 
             Console.WriteLine("User added.");
         }
+
+        // ---------- WAREHOUSE ----------
 
         static void WarehouseMenu(User warehouseUser)
         {
@@ -399,6 +385,8 @@ namespace FOPFinalOutput
                 Console.WriteLine("Created By: " + product.CreatedBy);
             }
         }
+
+        // ---------- USER ----------
 
         static void UserMenu()
         {
