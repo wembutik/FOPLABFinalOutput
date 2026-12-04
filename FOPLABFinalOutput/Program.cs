@@ -119,8 +119,6 @@ namespace FOPFinalOutput
             }
         }
 
-        // ---------- HELPER METHODS ----------
-
         static bool HasSpace(string text)
         {
             return text.Contains(" ");
@@ -142,8 +140,6 @@ namespace FOPFinalOutput
             Console.WriteLine("User Role: " + user.Role);
             Console.WriteLine("Status: " + (user.Active ? "Active" : "Inactive"));
         }
-
-        // ---------- ADMIN ----------
 
         static void AdminMenu(User admin)
         {
@@ -321,8 +317,6 @@ namespace FOPFinalOutput
             Console.WriteLine("User added.");
         }
 
-        // ---------- WAREHOUSE ----------
-
         static void WarehouseMenu(User warehouseUser)
         {
             while (true)
@@ -385,8 +379,6 @@ namespace FOPFinalOutput
                 Console.WriteLine("Created By: " + product.CreatedBy);
             }
         }
-
-        // ---------- USER ----------
 
         static void UserMenu()
         {
